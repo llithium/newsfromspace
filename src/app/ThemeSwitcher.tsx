@@ -1,12 +1,6 @@
 "use client";
 
-import { Button } from "@nextui-org/react";
-import {
-  Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-} from "@nextui-org/react";
+import DisclosureMenu from "@/components/ui/DisclosureMenu";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
@@ -21,57 +15,56 @@ const ThemeSwitcher = () => {
   if (!mounted) return null;
 
   return (
-    <div>
-      <Dropdown>
-        <DropdownTrigger>
-          <Button
-            className="h-7 min-w-7 rounded-none bg-transparent text-ink2 hover:text-ink"
-            size="sm"
-            radius="none"
-            isIconOnly
-            aria-label="Theme switcher"
-          >
-            {theme === "light" && <LightIcon />}
-            {theme === "dark" && <DarkIcon />}
-            {theme === "system" && <SystemIcon />}
-          </Button>
-        </DropdownTrigger>
-        <DropdownMenu
-          selectionMode="single"
-          aria-label="Themes"
-          variant="light"
+    <DisclosureMenu
+      align="end"
+      label="Themes"
+      trigger={(triggerProps) => (
+        <button
+          {...triggerProps}
+          className="h-7 min-w-7 rounded-none bg-transparent text-ink2 hover:text-ink"
+          aria-label="Theme switcher"
         >
-          <DropdownItem
-            startContent={<LightIcon />}
-            key="light"
-            onClick={() => setTheme("light")}
-          >
-            Light
-          </DropdownItem>
-          <DropdownItem
-            startContent={<DarkIcon />}
-            key="dark"
-            onClick={() => setTheme("dark")}
-          >
-            Dark
-          </DropdownItem>
-          <DropdownItem
-            startContent={<SystemIcon />}
-            key="system"
-            onClick={() => setTheme("system")}
-          >
-            System
-          </DropdownItem>
-        </DropdownMenu>
-      </Dropdown>
-    </div>
+          {theme === "light" && <LightIcon />}
+          {theme === "dark" && <DarkIcon />}
+          {theme === "system" && <SystemIcon />}
+        </button>
+      )}
+    >
+      <button
+        aria-checked={theme === "light"}
+        className="disclosure-menu__item"
+        onClick={() => setTheme("light")}
+        role="menuitemradio"
+        tabIndex={-1}
+      >
+        <LightIcon /> Light
+      </button>
+      <button
+        aria-checked={theme === "dark"}
+        className="disclosure-menu__item"
+        onClick={() => setTheme("dark")}
+        role="menuitemradio"
+        tabIndex={-1}
+      >
+        <DarkIcon /> Dark
+      </button>
+      <button
+        aria-checked={theme === "system"}
+        className="disclosure-menu__item"
+        onClick={() => setTheme("system")}
+        role="menuitemradio"
+        tabIndex={-1}
+      >
+        <SystemIcon /> System
+      </button>
+    </DisclosureMenu>
   );
 };
 
 const LightIcon = () => {
   return (
     <svg
-      className="transition-opacity hover:opacity-80 active:opacity-disabled"
+      className="active:opacity-disabled transition-opacity hover:opacity-80"
       xmlns="http://www.w3.org/2000/svg"
       width="1rem"
       height="1rem"
@@ -88,7 +81,7 @@ const LightIcon = () => {
 const DarkIcon = () => {
   return (
     <svg
-      className="transition-opacity hover:opacity-80 active:opacity-disabled"
+      className="active:opacity-disabled transition-opacity hover:opacity-80"
       xmlns="http://www.w3.org/2000/svg"
       width="1rem"
       height="1rem"

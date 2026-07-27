@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Spinner } from "@nextui-org/react";
+import Spinner from "@/components/ui/Spinner";
 import { spaceFlightNewsAPI, LaunchLibraryAPI } from "src/lib/variables";
 import HomeArticles from "./HomeArticles";
 import HomeBlogs from "./HomeBlogs";
@@ -29,7 +29,7 @@ export async function fetchLatestBlogs() {
 }
 
 const CellSpinner = () => (
-  <Spinner color="current" className="col-span-full my-10" label="Loading…" />
+  <Spinner className="col-span-full my-10" label="Loading…" />
 );
 
 export default async function HomePage() {

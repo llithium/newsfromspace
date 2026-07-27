@@ -18,7 +18,7 @@ and dispatches from the organizations working beyond Earth.
 ## Technology
 
 - [Next.js 15](https://nextjs.org/) and [React 19](https://react.dev/)
-- [NextUI](https://nextui.org/) and [Tailwind CSS](https://tailwindcss.com/)
+- [Tailwind CSS](https://tailwindcss.com/)
 - [TanStack Query](https://tanstack.com/query/latest) for client-side data caching
 - [Spaceflight News API](https://thespacedevs.com/snapi)
 - [Launch Library 2](https://thespacedevs.com/llapi)

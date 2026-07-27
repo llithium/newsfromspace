@@ -1,5 +1,4 @@
 "use client";
-import { Button } from "@nextui-org/react";
 import { useEffect } from "react";
 
 export default function Error({
@@ -21,9 +20,9 @@ export default function Error({
         </h1>
         <p className="sub">{error.message}</p>
         <div style={{ marginTop: 18 }}>
-          <Button radius="none" className="btn accent" onClick={reset}>
+          <button className="btn accent" onClick={reset}>
             Try again
-          </Button>
+          </button>
         </div>
       </div>
     </main>

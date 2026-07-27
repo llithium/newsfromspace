@@ -1,11 +1,7 @@
 import type { Config } from "tailwindcss";
-import { nextui } from "@nextui-org/react";
 
 const config: Config = {
-  content: [
-    "./src/**/*.{js,ts,jsx,tsx,mdx}",
-    "./node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       fontFamily: {
@@ -49,33 +45,6 @@ const config: Config = {
     },
   },
   darkMode: "class",
-  plugins: [
-    nextui({
-      themes: {
-        light: {
-          colors: {
-            background: "#e8eae8",
-            foreground: "#161d28",
-            content1: "#f2f3f1",
-            primary: { DEFAULT: "#0b7f8d", foreground: "#ffffff" },
-            success: { DEFAULT: "#1c7a4d", foreground: "#ffffff" },
-            warning: { DEFAULT: "#9a6a17", foreground: "#ffffff" },
-            divider: "rgba(22,29,40,0.15)",
-          },
-        },
-        dark: {
-          colors: {
-            background: "#0d1118",
-            foreground: "#e7eae9",
-            content1: "#141b25",
-            primary: { DEFAULT: "#2fc0d2", foreground: "#06222a" },
-            success: { DEFAULT: "#3fcf86", foreground: "#06220f" },
-            warning: { DEFAULT: "#d8a23f", foreground: "#241804" },
-            divider: "rgba(255,255,255,0.12)",
-          },
-        },
-      },
-    }),
-  ],
+  plugins: [],
 };
 export default config;

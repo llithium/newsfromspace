@@ -29,10 +29,7 @@ export const metadata: Metadata = {
       "A front page for spaceflight, science, and the industry of leaving Earth.",
   },
   icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico" },
-    ],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/apple-icon.png",
   },
 };

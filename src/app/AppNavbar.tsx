@@ -2,12 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import {
-  Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-} from "@nextui-org/react";
+import DisclosureMenu from "@/components/ui/DisclosureMenu";
 import ThemeSwitcher from "./ThemeSwitcher";
 import SearchInput from "./SearchInput";
 
@@ -90,9 +85,12 @@ export default function AppNavbar() {
           {PAGES.map((p) => {
             if (p.has) {
               return (
-                <Dropdown key={p.key}>
-                  <DropdownTrigger>
+                <DisclosureMenu
+                  key={p.key}
+                  label="Launches"
+                  trigger={(triggerProps) => (
                     <button
+                      {...triggerProps}
                       className={["navlink", isActive(p.key) ? "active" : ""]
                         .filter(Boolean)
                         .join(" ")}
@@ -104,19 +102,25 @@ export default function AppNavbar() {
                         ⌄
                       </span>
                     </button>
-                  </DropdownTrigger>
-                  <DropdownMenu
-                    aria-label="Launches"
-                    itemClasses={{ title: "font-grotesk" }}
+                  )}
+                >
+                  <Link
+                    className="disclosure-menu__item"
+                    href="/launches"
+                    role="menuitem"
+                    tabIndex={-1}
                   >
-                    <DropdownItem as={Link} href="/launches" key="upcoming">
-                      Upcoming
-                    </DropdownItem>
-                    <DropdownItem as={Link} href="/launches/past" key="past">
-                      Past
-                    </DropdownItem>
-                  </DropdownMenu>
-                </Dropdown>
+                    Upcoming
+                  </Link>
+                  <Link
+                    className="disclosure-menu__item"
+                    href="/launches/past"
+                    role="menuitem"
+                    tabIndex={-1}
+                  >
+                    Past
+                  </Link>
+                </DisclosureMenu>
               );
             }
             return (
@@ -147,33 +151,51 @@ export default function AppNavbar() {
           )}
         </div>
         <div className="wrap nav-mobile">
-          <Dropdown>
-            <DropdownTrigger>
+          <DisclosureMenu
+            label="Sections"
+            trigger={(triggerProps) => (
               <button
+                {...triggerProps}
                 className="mobile-sections"
                 aria-label="Open sections menu"
               >
                 Sections <span aria-hidden="true">⌄</span>
               </button>
-            </DropdownTrigger>
-            <DropdownMenu
-              aria-label="Sections"
-              itemClasses={{ title: "font-grotesk" }}
+            )}
+          >
+            <Link
+              className="disclosure-menu__item"
+              href="/articles"
+              role="menuitem"
+              tabIndex={-1}
             >
-              <DropdownItem as={Link} href="/articles" key="articles">
-                Articles
-              </DropdownItem>
-              <DropdownItem as={Link} href="/launches" key="upcoming">
-                Upcoming launches
-              </DropdownItem>
-              <DropdownItem as={Link} href="/launches/past" key="past">
-                Past launches
-              </DropdownItem>
-              <DropdownItem as={Link} href="/blogs" key="blogs">
-                Blogs
-              </DropdownItem>
-            </DropdownMenu>
-          </Dropdown>
+              Articles
+            </Link>
+            <Link
+              className="disclosure-menu__item"
+              href="/launches"
+              role="menuitem"
+              tabIndex={-1}
+            >
+              Upcoming launches
+            </Link>
+            <Link
+              className="disclosure-menu__item"
+              href="/launches/past"
+              role="menuitem"
+              tabIndex={-1}
+            >
+              Past launches
+            </Link>
+            <Link
+              className="disclosure-menu__item"
+              href="/blogs"
+              role="menuitem"
+              tabIndex={-1}
+            >
+              Blogs
+            </Link>
+          </DisclosureMenu>
           <Link
             href="/mission-control"
             className={["mobile-mission", isActive("mission") ? "active" : ""]
