@@ -1,15 +1,7 @@
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
-import { fetchArticlesAndBlogs } from "../../lib/fetchArticlesAndBlogs";
-import { spaceFlightNewsAPI, pageLimit } from "src/lib/variables";
-import { Suspense } from "react";
 import { Metadata } from "next";
 import BlogsSearchResults from "./BlogsSearchResults";
 import Blogs from "./Blogs";
-import { normalizePage, normalizeSearch, withSearchParam } from "@/lib/utils";
+import { normalizePage, normalizeSearch } from "@/lib/utils";
 
 export async function generateMetadata(props: {
   searchParams: Promise<{ [key: string]: string | undefined }>;
@@ -30,50 +22,23 @@ export default async function Page(props: {
   searchParams: Promise<{ page: string; q: string }>;
 }) {
   const searchParams = await props.searchParams;
-  const queryClient = new QueryClient();
   const page = normalizePage(searchParams.page);
   const q = normalizeSearch(searchParams.q);
 
-  await queryClient.prefetchQuery({
-    queryKey: ["blogs", `page ${page}`],
-    queryFn: () =>
-      fetchArticlesAndBlogs(
-        spaceFlightNewsAPI +
-          `/blogs/?limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
-      ),
-  });
   if (q) {
-    await queryClient.prefetchQuery({
-      queryKey: ["blogsSearch", q, `page ${page}`],
-      queryFn: () =>
-        fetchArticlesAndBlogs(
-          withSearchParam(
-            spaceFlightNewsAPI +
-              `/blogs/?limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
-            q,
-          ),
-        ),
-    });
     return (
       <main className="wrap">
         <LogbookIntro />
-        <HydrationBoundary state={dehydrate(queryClient)}>
-          <Suspense>
-            <BlogsSearchResults page={page} />
-          </Suspense>
-        </HydrationBoundary>
-      </main>
-    );
-  } else {
-    return (
-      <main className="wrap">
-        <LogbookIntro />
-        <HydrationBoundary state={dehydrate(queryClient)}>
-          <Blogs page={page} />
-        </HydrationBoundary>
+        <BlogsSearchResults page={page} search={q} />
       </main>
     );
   }
+  return (
+    <main className="wrap">
+      <LogbookIntro />
+      <Blogs page={page} />
+    </main>
+  );
 }
 
 function LogbookIntro() {

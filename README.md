@@ -38,9 +38,13 @@ Open [localhost:3000](http://localhost:3000) in your browser.
 Optional environment variables:
 
 ```bash
-NEXT_PUBLIC_LAUNCH_API=https://lldev.thespacedevs.com/2.2.0
+NEXT_PUBLIC_LAUNCH_API=https://ll.thespacedevs.com/2.2.0
 NEXT_PUBLIC_SITE_URL=https://newsfromspace.vercel.app
 ```
+
+`NEXT_PUBLIC_LAUNCH_API` defaults to Launch Library 2 production. Point it at
+`https://lldev.thespacedevs.com/2.2.0` to develop against their throttled
+mirror, which serves a smaller, stale set of launches but spares the live API.
 
 ## Available commands
 

@@ -1,9 +1,5 @@
-import {
-  dehydrate,
-  HydrationBoundary,
-  QueryClient,
-} from "@tanstack/react-query";
 import fetchLaunch from "../../../lib/fetchLaunch";
+import { loadData } from "@/lib/loadData";
 import { Metadata } from "next";
 import { Result } from "../../articles/Articles";
 import { spaceFlightNewsAPI, LaunchLibraryAPI } from "src/lib/variables";
@@ -42,13 +38,6 @@ export default async function Page(props: {
   params: Promise<{ launchId: string }>;
 }) {
   const params = await props.params;
-  const queryClient = new QueryClient();
-
-  await queryClient.prefetchQuery({
-    queryKey: ["launch", { launchId: params.launchId }],
-    staleTime: 3 * 60 * 1000,
-    queryFn: () => fetchLaunch(params.launchId, LaunchLibraryAPI),
-  });
 
   async function fetchRelated(launchId: string) {
     return fetchJson<RelatedArticles>(
@@ -57,12 +46,17 @@ export default async function Page(props: {
     ).catch(() => ({ count: 0, next: null, previous: null, results: [] }));
   }
 
-  const relatedData: RelatedArticles = await fetchRelated(params.launchId);
+  const [{ data, error }, relatedData] = await Promise.all([
+    loadData(() => fetchLaunch(params.launchId, LaunchLibraryAPI)),
+    fetchRelated(params.launchId),
+  ]);
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <LaunchInformationPage relatedData={relatedData} params={params} />
-    </HydrationBoundary>
+    <LaunchInformationPage
+      data={data ?? null}
+      error={error}
+      relatedData={relatedData}
+    />
   );
 }
 export interface RelatedArticles {

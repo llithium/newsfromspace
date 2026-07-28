@@ -1,25 +1,33 @@
+"use client";
+import LocalTime from "@/components/ui/LocalTime";
 import Link from "next/link";
+import { useMemo } from "react";
 import CountdownTimer from "@/components/ui/CountdownTimer";
 import { statusPill } from "@/lib/status";
-import { formatDate } from "@/lib/utils";
+import { useDisplayTimeZone } from "@/lib/useDisplayTimeZone";
+import { dayKey } from "@/lib/utils";
 import { Result } from "./Launches";
 
-function dayLabel(date: Date) {
+function dayLabel(date: Date, timeZone: string) {
   const d = new Date(date);
-  const weekday = d.toLocaleDateString("en-US", { weekday: "long" });
-  const md = d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  const weekday = d.toLocaleDateString("en-US", { timeZone, weekday: "long" });
+  const md = d.toLocaleDateString("en-US", {
+    timeZone,
+    month: "long",
+    day: "numeric",
+  });
   return `${weekday} · ${md}`;
 }
 
-function groupByDay(results: Result[]) {
+function groupByDay(results: Result[], timeZone: string) {
   const groups: { key: string; label: string; items: Result[] }[] = [];
   const index = new Map<string, number>();
   for (const l of results) {
     const date = l.window_start || l.net;
-    const key = new Date(date).toDateString();
+    const key = dayKey(date, timeZone);
     if (!index.has(key)) {
       index.set(key, groups.length);
-      groups.push({ key, label: dayLabel(date), items: [] });
+      groups.push({ key, label: dayLabel(date, timeZone), items: [] });
     }
     groups[index.get(key)!].items.push(l);
   }
@@ -49,7 +57,11 @@ export default function LaunchRows({
   results: Result[];
   mode: "upcoming" | "past";
 }) {
-  const groups = groupByDay(results);
+  const timeZone = useDisplayTimeZone();
+  const groups = useMemo(
+    () => groupByDay(results, timeZone),
+    [results, timeZone],
+  );
 
   return (
     <>
@@ -89,16 +101,15 @@ export default function LaunchRows({
                       <div
                         className="cd"
                         style={{
-                          color:
-                            pill.cls === "fail"
-                              ? "#d24b4b"
-                              : "var(--go)",
+                          color: pill.cls === "fail" ? "#d24b4b" : "var(--go)",
                         }}
                       >
                         {pill.label}
                       </div>
                     )}
-                    <div className="date">{formatDate(l.window_start)}</div>
+                    <div className="date">
+                      <LocalTime value={l.window_start} />
+                    </div>
                   </div>
                   <div className="stat">
                     <span className={`pill ${pill.cls}`}>

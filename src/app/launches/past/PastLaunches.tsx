@@ -1,24 +1,20 @@
-"use client";
-import { useQuery } from "@tanstack/react-query";
 import { fetchPastLaunches } from "../../../lib/fetchPastLaunches";
 import { LaunchLibraryAPI, pageLimit } from "src/lib/variables";
 import PageButtons from "src/components/ui/PageButtons";
+import { loadData } from "@/lib/loadData";
 import LaunchRows from "../LaunchRows";
 
-export default function PastLaunches({ page }: { page: number }) {
-  const { data, isError, error } = useQuery({
-    queryKey: ["launches/previous", `page ${page}`],
-    queryFn: () =>
-      fetchPastLaunches(
-        LaunchLibraryAPI +
-          `/launch/previous/?mode=detailed&limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
-      ),
-    staleTime: 15 * 60 * 1000,
-  });
+export default async function PastLaunches({ page }: { page: number }) {
+  const { data, error } = await loadData(() =>
+    fetchPastLaunches(
+      LaunchLibraryAPI +
+        `/launch/previous/?mode=detailed&limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
+    ),
+  );
 
   return (
     <>
-      {isError && <div className="dek">{error.message}</div>}
+      {error && <div className="dek">{error}</div>}
       {data && <LaunchRows results={data.results} mode="past" />}
       {data?.count ? (
         <div className="loadmore">

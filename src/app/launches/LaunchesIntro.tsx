@@ -25,25 +25,25 @@ export default function LaunchesIntro({
 
       <div className="toolbar">
         <Link
-          className={`chip${active === "upcoming" ? " on" : ""}`}
+          className={`chip${active === "upcoming" ? "on" : ""}`}
           href="/launches"
         >
           Upcoming
         </Link>
         <Link
-          className={`chip${active === "past" ? " on" : ""}`}
+          className={`chip${active === "past" ? "on" : ""}`}
           href="/launches/past"
         >
           Past
         </Link>
         <span className="spacer"></span>
-        <Link className={`chip${!q ? " on" : ""}`} href={base}>
+        <Link className={`chip${!q ? "on" : ""}`} href={base}>
           All providers
         </Link>
         {PROVIDERS.map((p) => (
           <Link
             key={p}
-            className={`chip${q === p ? " on" : ""}`}
+            className={`chip${q === p ? "on" : ""}`}
             href={`${base}?q=${encodeURIComponent(p)}`}
           >
             {p}

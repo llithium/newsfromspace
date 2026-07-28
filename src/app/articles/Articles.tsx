@@ -1,22 +1,19 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
+import LocalTime from "@/components/ui/LocalTime";
 import Link from "next/link";
 import Photo from "@/components/ui/Photo";
 import { fetchArticlesAndBlogs } from "../../lib/fetchArticlesAndBlogs";
-import { cleanSummary, formatDate } from "@/lib/utils";
+import { loadData } from "@/lib/loadData";
+import { cleanSummary } from "@/lib/utils";
 import { spaceFlightNewsAPI, pageLimit } from "src/lib/variables";
 import PageButtons from "src/components/ui/PageButtons";
 
-export default function Articles({ page }: { page: number }) {
-  const { data, isError, error } = useQuery({
-    queryKey: ["articles", `page ${page}`],
-    queryFn: () =>
-      fetchArticlesAndBlogs(
-        spaceFlightNewsAPI +
-          `/articles/?limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
-      ),
-  });
+export default async function Articles({ page }: { page: number }) {
+  const { data, error } = await loadData(() =>
+    fetchArticlesAndBlogs(
+      spaceFlightNewsAPI +
+        `/articles/?limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
+    ),
+  );
 
   const results = data?.results || [];
   const featured = page === 1 ? results[0] : undefined;
@@ -24,7 +21,7 @@ export default function Articles({ page }: { page: number }) {
 
   return (
     <>
-      {isError && <div className="dek">{error.message}</div>}
+      {error && <div className="dek">{error}</div>}
 
       {featured && (
         <Link className="block-link" href={`/articles/${featured.id}`}>
@@ -48,7 +45,9 @@ export default function Articles({ page }: { page: number }) {
               </p>
               <div className="byline">
                 <span className="src">{featured.news_site}</span>
-                <span>{formatDate(featured.published_at)}</span>
+                <span>
+                  <LocalTime value={featured.published_at} />
+                </span>
                 <span>·</span>
                 <span>Read →</span>
               </div>
@@ -79,7 +78,9 @@ export default function Articles({ page }: { page: number }) {
                 </div>
                 <div className="byline">
                   <span className="src">{article.news_site}</span>
-                  <span>{formatDate(article.published_at)}</span>
+                  <span>
+                    <LocalTime value={article.published_at} />
+                  </span>
                 </div>
               </div>
             </div>

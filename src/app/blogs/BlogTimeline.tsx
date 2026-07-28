@@ -1,40 +1,47 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
 import Photo from "@/components/ui/Photo";
 import PageButtons from "src/components/ui/PageButtons";
 import { Result } from "../articles/Articles";
-import { cleanSummary } from "@/lib/utils";
+import { useDisplayTimeZone } from "@/lib/useDisplayTimeZone";
+import { cleanSummary, dayKey } from "@/lib/utils";
 
-function startOfDay(d: Date) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x.getTime();
-}
-
-function relativeLabel(date: Date) {
-  const today = startOfDay(new Date());
-  const day = startOfDay(new Date(date));
-  const diff = Math.round((today - day) / 86400000);
+// "Today" depends on the clock, which the server render cannot know. Returns
+// "" until the browser supplies today's key, so the server and first client
+// render agree and only the text arrives late.
+function relativeLabel(key: string, todayKey: string | null) {
+  if (!todayKey) return "";
+  const diff = Math.round(
+    (Date.parse(`${todayKey}T00:00:00Z`) - Date.parse(`${key}T00:00:00Z`)) /
+      86400000,
+  );
   if (diff <= 0) return "Today";
   if (diff === 1) return "Yesterday";
   return `${diff} days ago`;
 }
 
-function groupByDay(results: Result[]) {
+function groupByDay(
+  results: Result[],
+  timeZone: string,
+  todayKey: string | null,
+) {
   const groups: { key: string; label: string; rel: string; items: Result[] }[] =
     [];
   const index = new Map<string, number>();
   for (const b of results) {
     const date = new Date(b.published_at);
-    const key = date.toDateString();
+    const key = dayKey(date, timeZone);
     if (!index.has(key)) {
       index.set(key, groups.length);
       groups.push({
         key,
         label: date.toLocaleDateString("en-US", {
+          timeZone,
           year: "numeric",
           month: "long",
           day: "numeric",
         }),
-        rel: relativeLabel(date),
+        rel: relativeLabel(key, todayKey),
         items: [],
       });
     }
@@ -54,7 +61,19 @@ export default function BlogTimeline({
   page: number;
   search?: string;
 }) {
-  const groups = groupByDay(results);
+  const timeZone = useDisplayTimeZone();
+  const [todayKey, setTodayKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    setTodayKey(
+      dayKey(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone),
+    );
+  }, []);
+
+  const groups = useMemo(
+    () => groupByDay(results, timeZone, todayKey),
+    [results, timeZone, todayKey],
+  );
 
   return (
     <div className="logbook">
@@ -71,6 +90,7 @@ export default function BlogTimeline({
                   <div className="tagline">
                     {e.news_site} ·{" "}
                     {new Date(e.published_at).toLocaleTimeString("en-US", {
+                      timeZone,
                       hour: "numeric",
                       minute: "2-digit",
                     })}

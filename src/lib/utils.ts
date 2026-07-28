@@ -2,12 +2,42 @@ export const capitalize = (word: string) => {
   return word.charAt(0).toUpperCase() + word.slice(1);
 };
 
-export function formatDate(date: Date): string {
-  return new Date(date).toLocaleString("en-US", {
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+// Dates must be formatted in an explicit zone. Reading the ambient zone makes
+// the output depend on whichever machine renders it, so the server and the
+// browser disagree and hydration fails. UTC is the shared starting point;
+// components swap in the visitor's zone after mount via useDisplayTimeZone.
+export const DISPLAY_TIME_ZONE = "UTC";
+
+export function formatDate(
+  date: Date | string,
+  timeZone: string = DISPLAY_TIME_ZONE,
+): string {
+  const formatted = new Date(date).toLocaleString("en-US", {
+    timeZone,
     dateStyle: "medium",
     timeStyle: "short",
   });
+  // Label the fallback so a pre-hydration reader isn't misled into reading a
+  // UTC time as their own. Appended rather than passed as `timeZoneName`,
+  // which Intl rejects alongside dateStyle/timeStyle.
+  return timeZone === DISPLAY_TIME_ZONE
+    ? `${formatted} ${DISPLAY_TIME_ZONE}`
+    : formatted;
+}
+
+// Stable, sortable YYYY-MM-DD for a given zone. Used as the grouping key for
+// day-bucketed lists, where a zone mismatch would otherwise change the number
+// of rendered groups rather than just their text.
+export function dayKey(
+  date: Date | string,
+  timeZone: string = DISPLAY_TIME_ZONE,
+): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(date));
 }
 
 export function cleanSummary(summary: string): string {
@@ -61,15 +91,20 @@ const COMPLETED_LAUNCH_STATUSES = new Set([
   "partial failure",
 ]);
 
+// Clock-free upcoming/past test. Prefer this wherever the answer is rendered,
+// since reading Date.now() during render makes the markup non-deterministic.
+export function isCompletedStatus(abbrev?: string | null): boolean {
+  return COMPLETED_LAUNCH_STATUSES.has(abbrev?.toLowerCase() ?? "");
+}
+
 export function isUpcomingLaunch(
   launch: LaunchWindow,
   now = Date.now(),
 ): boolean {
-  const status = launch.status?.abbrev?.toLowerCase() ?? "";
   const windowStart = new Date(launch.window_start).getTime();
   return (
     Number.isFinite(windowStart) &&
-    !COMPLETED_LAUNCH_STATUSES.has(status) &&
+    !isCompletedStatus(launch.status?.abbrev) &&
     (windowStart > now || launch.webcast_live === true)
   );
 }

@@ -1,10 +1,12 @@
+import LocalTime from "@/components/ui/LocalTime";
 import Link from "next/link";
 import { fetchUpcomingLaunchesHomePage } from "./HomePage";
 import CountdownTimer from "@/components/ui/CountdownTimer";
 import Photo from "@/components/ui/Photo";
 import { LaunchesData } from "./launches/Launches";
 import { statusPill } from "@/lib/status";
-import { formatDate, isUpcomingLaunch, selectNextLaunch } from "@/lib/utils";
+import { isUpcomingLaunch, selectNextLaunch } from "@/lib/utils";
+import { loadData } from "@/lib/loadData";
 
 const metaColor = (cls: string) =>
   cls === "go" || cls === "success"
@@ -15,8 +17,17 @@ const metaColor = (cls: string) =>
 
 // Renders the right "rail" cell: live countdown card, upcoming list, secondary.
 const HomeLaunches = async () => {
-  const data: LaunchesData = await fetchUpcomingLaunchesHomePage();
-  const results = (data.results || []).filter((launch) =>
+  const { data, error } = await loadData<LaunchesData>(
+    fetchUpcomingLaunchesHomePage,
+  );
+  if (error) {
+    return (
+      <div className="rail-r">
+        <p className="dek">{error}</p>
+      </div>
+    );
+  }
+  const results = (data?.results || []).filter((launch) =>
     isUpcomingLaunch(launch),
   );
   const next = selectNextLaunch(results);
@@ -39,7 +50,9 @@ const HomeLaunches = async () => {
           </div>
           <CountdownTimer date={next.window_start} variant="card" />
           <div className="meta">
-            <span>{formatDate(next.window_start)}</span>
+            <span>
+              <LocalTime value={next.window_start} />
+            </span>
             {pill && (
               <span style={{ color: metaColor(pill.cls), fontWeight: 600 }}>
                 ● {pill.label}

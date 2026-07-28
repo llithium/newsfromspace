@@ -1,12 +1,14 @@
+import LocalTime from "@/components/ui/LocalTime";
 import { fetchLatestBlogs } from "./HomePage";
 import Photo from "@/components/ui/Photo";
 import { ArticlesAndBlogs } from "./articles/Articles";
-import { formatDate } from "@/lib/utils";
+import { loadData } from "@/lib/loadData";
 
 // Renders the 4-up story band beneath the front-page grid.
 const HomeBlogs = async () => {
-  const data: ArticlesAndBlogs = await fetchLatestBlogs();
-  const items = (data.results || []).slice(0, 4);
+  const { data, error } = await loadData<ArticlesAndBlogs>(fetchLatestBlogs);
+  if (error) return <p className="dek">{error}</p>;
+  const items = (data?.results || []).slice(0, 4);
 
   return (
     <>
@@ -29,7 +31,9 @@ const HomeBlogs = async () => {
           </h2>
           <div className="byline">
             <span className="src">{b.news_site}</span>
-            <span>{formatDate(b.published_at)}</span>
+            <span>
+              <LocalTime value={b.published_at} />
+            </span>
           </div>
         </a>
       ))}
