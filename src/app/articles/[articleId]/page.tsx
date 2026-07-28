@@ -1,8 +1,8 @@
+import LocalTime from "@/components/ui/LocalTime";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Photo from "@/components/ui/Photo";
-import { formatDate } from "@/lib/utils";
 import { spaceFlightNewsAPI } from "src/lib/variables";
 import { Result } from "../Articles";
 import { fetchJson } from "@/lib/api";
@@ -89,7 +89,9 @@ export default async function ArticlePage(props: {
           <div className="meta">
             <span className="src">{article.news_site}</span>
             {authors && <span>By {authors}</span>}
-            <span>{formatDate(article.published_at)}</span>
+            <span>
+              <LocalTime value={article.published_at} />
+            </span>
             <span>{readTime} min read</span>
           </div>
         </div>

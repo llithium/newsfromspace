@@ -1,18 +1,10 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
-import dynamic from "next/dynamic";
+import LocalTime from "@/components/ui/LocalTime";
 import Link from "next/link";
-import { LaunchLibraryAPI } from "src/lib/variables";
+import CountdownTimer from "@/components/ui/CountdownTimer";
 import Photo from "@/components/ui/Photo";
 import { RelatedArticles } from "./page";
-import fetchLaunch from "@/lib/fetchLaunch";
-import { formatDate } from "@/lib/utils";
 import { statusPill } from "@/lib/status";
-
-const CountdownTimer = dynamic(() => import("@/components/ui/CountdownTimer"), {
-  ssr: false,
-});
+import { isCompletedStatus } from "@/lib/utils";
 
 function ProviderMark({ name, logo }: { name?: string; logo?: string | null }) {
   if (logo) {
@@ -27,27 +19,20 @@ function ProviderMark({ name, logo }: { name?: string; logo?: string | null }) {
 }
 
 export default function LaunchInformationPage({
-  params,
+  data,
+  error,
   relatedData,
 }: {
-  params: { launchId: string };
+  data: Launch | null;
+  error: string | null;
   relatedData: RelatedArticles;
 }) {
-  const { isError, data, error } = useQuery({
-    queryKey: ["launch", { launchId: params.launchId }],
-    staleTime: 60 * 1000,
-    queryFn: () => fetchLaunch(params.launchId, LaunchLibraryAPI),
-  });
-
-  if (isError) {
+  if (!data) {
     return (
       <main className="wrap">
-        <p className="dek">{error.message}</p>
+        <p className="dek">{error ?? "Launch details are unavailable."}</p>
       </main>
     );
-  }
-  if (!data) {
-    return <main className="wrap" />;
   }
 
   const lsp = data.launch_service_provider;
@@ -55,7 +40,10 @@ export default function LaunchInformationPage({
   const pad = data.pad;
   const mission = data.mission;
   const pill = statusPill(data.status?.abbrev);
-  const isUpcoming = new Date(data.window_start).getTime() > Date.now();
+  // Derived from status rather than the clock: this gates both the crumb and
+  // whether the countdown renders at all, so a Date.now() read here would
+  // change the markup between server and browser.
+  const isUpcoming = !isCompletedStatus(data.status?.abbrev);
   const watchUrl = data.vidURLs && data.vidURLs[0] && data.vidURLs[0].url;
 
   return (
@@ -96,7 +84,9 @@ export default function LaunchInformationPage({
             {mission?.description || "No mission description provided."}
           </p>
           <div className="facts">
-            <span>📅 {formatDate(data.window_start)}</span>
+            <span>
+              📅 <LocalTime value={data.window_start} />
+            </span>
             {pad?.location?.name && <span>📍 {pad.location.name}</span>}
             {mission?.type && <span className="tag">{mission.type}</span>}
           </div>
@@ -249,7 +239,9 @@ export default function LaunchInformationPage({
                     <div>
                       <div className="who">
                         {u.created_by}{" "}
-                        <span className="t">· {formatDate(u.created_on)}</span>
+                        <span className="t">
+                          · <LocalTime value={u.created_on} />
+                        </span>
                       </div>
                       <div className="msg">{u.comment}</div>
                     </div>

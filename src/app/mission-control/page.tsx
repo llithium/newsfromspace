@@ -1,3 +1,4 @@
+import LocalTime from "@/components/ui/LocalTime";
 import { Metadata } from "next";
 import Link from "next/link";
 import { fetchUpcomingLaunches } from "@/lib/fetchUpcomingLaunches";
@@ -5,11 +6,11 @@ import { fetchArticlesAndBlogs } from "@/lib/fetchArticlesAndBlogs";
 import CountdownTimer from "@/components/ui/CountdownTimer";
 import Photo from "@/components/ui/Photo";
 import { statusPill } from "@/lib/status";
-import { formatDate } from "@/lib/utils";
 import { spaceFlightNewsAPI, LaunchLibraryAPI } from "src/lib/variables";
 import { LaunchesData } from "../launches/Launches";
 import { ArticlesAndBlogs } from "../articles/Articles";
 import { cleanSummary, isUpcomingLaunch, selectNextLaunch } from "@/lib/utils";
+import { loadData } from "@/lib/loadData";
 
 export const revalidate = 60;
 
@@ -21,22 +22,31 @@ export const metadata: Metadata = {
 };
 
 export default async function MissionControlPage() {
-  const [launchData, articleData]: [LaunchesData, ArticlesAndBlogs] =
-    await Promise.all([
+  const [launchResult, articleResult] = await Promise.all([
+    loadData<LaunchesData>(() =>
       fetchUpcomingLaunches(
         LaunchLibraryAPI + `/launch/upcoming/?mode=detailed&limit=8&offset=0`,
       ),
+    ),
+    loadData<ArticlesAndBlogs>(() =>
       fetchArticlesAndBlogs(
         spaceFlightNewsAPI + `/articles/?mode=detailed&limit=5&offset=0`,
       ),
-    ]);
+    ),
+  ]);
 
-  const launches = (launchData.results || []).filter((launch) =>
+  // This route is prerendered at build time, so an upstream outage must not
+  // throw — it would fail the whole build. Render what did load instead.
+  const launchData = launchResult.data;
+  const articleData = articleResult.data;
+  const loadError = launchResult.error ?? articleResult.error;
+
+  const launches = (launchData?.results || []).filter((launch) =>
     isUpcomingLaunch(launch),
   );
   const next = selectNextLaunch(launches);
   const manifest = launches.slice(0, 5);
-  const dispatches = (articleData.results || []).slice(0, 4);
+  const dispatches = (articleData?.results || []).slice(0, 4);
 
   // derived stats
   const now = Date.now();
@@ -61,6 +71,7 @@ export default async function MissionControlPage() {
             Operations
           </div>
           <h1>Mission Control</h1>
+          {loadError && <p className="dek">{loadError}</p>}
         </div>
         <div className="ops-stat">
           <div className="s">
@@ -101,7 +112,7 @@ export default async function MissionControlPage() {
             </div>
             <CountdownTimer date={next.window_start} variant="bay" />
             <div className="sub" style={{ textAlign: "center" }}>
-              {formatDate(next.window_start)}
+              <LocalTime value={next.window_start} />
             </div>
           </div>
           <div className="b-right">
@@ -192,7 +203,9 @@ export default async function MissionControlPage() {
                   <p>{cleanSummary(d.summary)}</p>
                   <div className="byline" style={{ marginTop: 7 }}>
                     <span className="src">{d.news_site}</span>
-                    <span>{formatDate(d.published_at)}</span>
+                    <span>
+                      <LocalTime value={d.published_at} />
+                    </span>
                   </div>
                 </div>
               </div>

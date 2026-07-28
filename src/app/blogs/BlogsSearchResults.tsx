@@ -1,29 +1,29 @@
-"use client";
-import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
 import { spaceFlightNewsAPI, pageLimit } from "src/lib/variables";
 import { fetchArticlesAndBlogs } from "@/lib/fetchArticlesAndBlogs";
+import { loadData } from "@/lib/loadData";
 import BlogTimeline from "./BlogTimeline";
 import { withSearchParam } from "@/lib/utils";
 
-export default function BlogsSearchResults({ page }: { page: number }) {
-  const searchParams = useSearchParams();
-  const search = searchParams.get("q");
-  const { data, isError, error } = useQuery({
-    queryKey: ["blogsSearch", search, `page ${page}`],
-    queryFn: () =>
-      fetchArticlesAndBlogs(
-        withSearchParam(
-          spaceFlightNewsAPI +
-            `/blogs/?limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
-          search,
-        ),
+export default async function BlogsSearchResults({
+  page,
+  search,
+}: {
+  page: number;
+  search: string;
+}) {
+  const { data, error } = await loadData(() =>
+    fetchArticlesAndBlogs(
+      withSearchParam(
+        spaceFlightNewsAPI +
+          `/blogs/?limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
+        search,
       ),
-  });
+    ),
+  );
 
   return (
     <>
-      {isError && <div className="dek">{error.message}</div>}
+      {error && <div className="dek">{error}</div>}
       {data && data.count !== 0 ? (
         <BlogTimeline
           results={data.results}

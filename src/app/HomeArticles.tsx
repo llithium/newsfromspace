@@ -1,14 +1,23 @@
+import LocalTime from "@/components/ui/LocalTime";
 import Link from "next/link";
 import { fetchLatestArticles } from "./HomePage";
 import Photo from "@/components/ui/Photo";
 import { ArticlesAndBlogs } from "./articles/Articles";
-import { cleanSummary, formatDate } from "@/lib/utils";
+import { cleanSummary } from "@/lib/utils";
+import { loadData } from "@/lib/loadData";
 
 // Renders two front-page grid cells: the left "Brief" rail and the center
 // "Lead Story" well — both from a single latest-articles fetch.
 const HomeArticles = async () => {
-  const data: ArticlesAndBlogs = await fetchLatestArticles();
-  const results = data.results || [];
+  const { data, error } = await loadData<ArticlesAndBlogs>(fetchLatestArticles);
+  if (error) {
+    return (
+      <div className="lead">
+        <p className="dek">{error}</p>
+      </div>
+    );
+  }
+  const results = data?.results || [];
   const lead = results[0];
   const brief = results.slice(1, 4);
 
@@ -37,7 +46,9 @@ const HomeArticles = async () => {
                 <div className="sub">{cleanSummary(a.summary)}</div>
                 <div className="byline">
                   <span className="src">{a.news_site}</span>
-                  <span>{formatDate(a.published_at)}</span>
+                  <span>
+                    <LocalTime value={a.published_at} />
+                  </span>
                 </div>
               </div>
             </Link>
@@ -63,7 +74,9 @@ const HomeArticles = async () => {
             />
             <div className="byline">
               <span className="src">{lead.news_site}</span>
-              <span>{formatDate(lead.published_at)}</span>
+              <span>
+                <LocalTime value={lead.published_at} />
+              </span>
               <span>·</span>
               <span>Read the dispatch →</span>
             </div>

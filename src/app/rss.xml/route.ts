@@ -15,12 +15,14 @@ function xml(value: string): string {
 }
 
 export async function GET() {
+  // Prerendered at build time: an upstream outage must yield an empty feed
+  // rather than throwing and failing the build.
   const data = await fetchJson<ArticlesAndBlogs>(
     `${spaceFlightNewsAPI}/articles/?limit=30&offset=0`,
     { label: "RSS articles request", revalidate: 300 },
-  );
+  ).catch(() => null);
 
-  const items = (data.results || [])
+  const items = (data?.results || [])
     .map(
       (article) => `
     <item>

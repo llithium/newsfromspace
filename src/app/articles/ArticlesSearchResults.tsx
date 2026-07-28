@@ -1,32 +1,32 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
+import LocalTime from "@/components/ui/LocalTime";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import Photo from "@/components/ui/Photo";
 import { fetchArticlesAndBlogs } from "../../lib/fetchArticlesAndBlogs";
-import { cleanSummary, formatDate, withSearchParam } from "@/lib/utils";
+import { loadData } from "@/lib/loadData";
+import { cleanSummary, withSearchParam } from "@/lib/utils";
 import { spaceFlightNewsAPI, pageLimit } from "src/lib/variables";
 import PageButtons from "src/components/ui/PageButtons";
 
-export default function ArticlesSearchResults({ page }: { page: number }) {
-  const searchParams = useSearchParams();
-  const search = searchParams.get("q");
-  const { data, isError, error } = useQuery({
-    queryKey: ["articlesSearch", search, `page ${page}`],
-    queryFn: () =>
-      fetchArticlesAndBlogs(
-        withSearchParam(
-          spaceFlightNewsAPI +
-            `/articles/?limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
-          search,
-        ),
+export default async function ArticlesSearchResults({
+  page,
+  search,
+}: {
+  page: number;
+  search: string;
+}) {
+  const { data, error } = await loadData(() =>
+    fetchArticlesAndBlogs(
+      withSearchParam(
+        spaceFlightNewsAPI +
+          `/articles/?limit=${pageLimit}&offset=${(page - 1) * parseInt(pageLimit)}`,
+        search,
       ),
-  });
+    ),
+  );
 
   return (
     <>
-      {isError && <div className="dek">{error.message}</div>}
+      {error && <div className="dek">{error}</div>}
 
       {data && data.count !== 0 ? (
         <div className="agrid">
@@ -51,7 +51,9 @@ export default function ArticlesSearchResults({ page }: { page: number }) {
                   </div>
                   <div className="byline">
                     <span className="src">{article.news_site}</span>
-                    <span>{formatDate(article.published_at)}</span>
+                    <span>
+                      <LocalTime value={article.published_at} />
+                    </span>
                   </div>
                 </div>
               </div>

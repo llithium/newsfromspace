@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-import Spinner from "@/components/ui/Spinner";
 import { spaceFlightNewsAPI, LaunchLibraryAPI } from "src/lib/variables";
 import HomeArticles from "./HomeArticles";
 import HomeBlogs from "./HomeBlogs";
@@ -28,53 +26,26 @@ export async function fetchLatestBlogs() {
   );
 }
 
-const CellSpinner = () => (
-  <Spinner className="col-span-full my-10" label="Loading…" />
-);
-
+// No Suspense boundaries: each section is awaited so the finished markup is in
+// the initial HTML document rather than streamed in behind a spinner.
 export default async function HomePage() {
   return (
     <>
       <main className="wrap">
         <div className="frontpage">
-          <Suspense
-            fallback={
-              <>
-                <div className="rail-l">
-                  <CellSpinner />
-                </div>
-                <div className="lead">
-                  <CellSpinner />
-                </div>
-              </>
-            }
-          >
-            <HomeArticles />
-          </Suspense>
-          <Suspense
-            fallback={
-              <div className="rail-r">
-                <CellSpinner />
-              </div>
-            }
-          >
-            <HomeLaunches />
-          </Suspense>
+          <HomeArticles />
+          <HomeLaunches />
         </div>
       </main>
 
       <section className="band">
         <div className="wrap">
-          <Suspense fallback={<CellSpinner />}>
-            <HomeBlogs />
-          </Suspense>
+          <HomeBlogs />
         </div>
       </section>
 
       <div className="wrap">
-        <Suspense fallback={null}>
-          <HomeMore />
-        </Suspense>
+        <HomeMore />
       </div>
     </>
   );
