@@ -1,15 +1,21 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { buildSearchUrl } from "@/lib/utils";
 
 const SearchInput = () => {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
   const searchValue = searchParams.get("q");
   const search = (formData: FormData) => {
-    router.push(buildSearchUrl(pathname, String(formData.get("search") ?? "")));
+    startTransition(() => {
+      router.push(
+        buildSearchUrl(pathname, String(formData.get("search") ?? "")),
+      );
+    });
   };
   return (
     <form className="w-full" action={search}>
@@ -31,6 +37,7 @@ const SearchInput = () => {
         <input
           className="search-input__field"
           defaultValue={searchValue ?? ""}
+          disabled={isPending}
           name="search"
           placeholder="Search the cosmos…"
           type="search"
