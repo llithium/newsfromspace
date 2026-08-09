@@ -97,13 +97,12 @@ export default function BlogTimeline({
                   </div>
                   <h2>{e.title}</h2>
                   <p>{cleanSummary(e.summary)}</p>
-                  <div style={{ marginTop: 14 }}>
+                  <div className="entry-action">
                     <a
                       href={e.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn ghost"
-                      style={{ padding: "7px 14px" }}
+                      className="btn ghost btn-compact"
                     >
                       Read the log →
                     </a>

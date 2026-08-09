@@ -6,6 +6,7 @@ import { loadData } from "@/lib/loadData";
 import { cleanSummary, withSearchParam } from "@/lib/utils";
 import { spaceFlightNewsAPI, pageLimit } from "src/lib/variables";
 import PageButtons from "src/components/ui/PageButtons";
+import EmptyState from "@/components/ui/EmptyState";
 
 export default async function ArticlesSearchResults({
   page,
@@ -43,10 +44,8 @@ export default async function ArticlesSearchResults({
                   decorative
                 />
                 <div className="body">
-                  <h2 className="hl" style={{ fontSize: 21 }}>
-                    {article.title}
-                  </h2>
-                  <div className="sub" style={{ fontSize: 15 }}>
+                  <h2 className="hl hl-md">{article.title}</h2>
+                  <div className="sub sub-sm">
                     {cleanSummary(article.summary)}
                   </div>
                   <div className="byline">
@@ -60,16 +59,14 @@ export default async function ArticlesSearchResults({
             </Link>
           ))}
         </div>
-      ) : (
-        search && (
-          <div className="page-intro" style={{ borderBottom: "none" }}>
-            <h2 className="hl" style={{ fontSize: 28 }}>
-              No results found for:{" "}
-              <span style={{ color: "var(--accent-ink)" }}>{search}</span>
-            </h2>
-          </div>
-        )
-      )}
+      ) : search ? (
+        <EmptyState
+          title={`No articles match “${search}”`}
+          description="Try another source or return to the full dispatch feed."
+          href="/articles"
+          action="Clear the search"
+        />
+      ) : null}
 
       {data?.count ? (
         <div className="loadmore">

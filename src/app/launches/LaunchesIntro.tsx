@@ -12,9 +12,9 @@ export default function LaunchesIntro({
   const base = active === "upcoming" ? "/launches" : "/launches/past";
   return (
     <>
-      <div className="page-intro" style={{ borderBottom: "none" }}>
+      <div className="page-intro page-intro-borderless">
         <div className="kicker">
-          <span className="bar" style={{ maxWidth: 40 }}></span>The Manifest
+          <span className="bar bar-short"></span>The Manifest
         </div>
         <h1>Launches</h1>
         <p className="sub">

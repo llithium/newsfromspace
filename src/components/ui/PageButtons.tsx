@@ -33,10 +33,6 @@ const PageButtons = ({
         className="btn ghost"
         disabled={atStart || isPending}
         onClick={() => go(page - 1)}
-        style={{
-          opacity: atStart ? 0.4 : 1,
-          cursor: atStart ? "default" : "pointer",
-        }}
       >
         ← Newer
       </button>
@@ -47,10 +43,6 @@ const PageButtons = ({
         className="btn ghost"
         disabled={atEnd || isPending}
         onClick={() => go(page + 1)}
-        style={{
-          opacity: atEnd ? 0.4 : 1,
-          cursor: atEnd ? "default" : "pointer",
-        }}
       >
         Older →
       </button>

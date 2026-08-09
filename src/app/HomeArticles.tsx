@@ -29,7 +29,7 @@ const HomeArticles = async () => {
             <Link className="block-link" href={`/articles/${a.id}`}>
               <div className="story">
                 {i === 0 && (
-                  <div className="kicker" style={{ marginBottom: 11 }}>
+                  <div className="kicker kicker-spaced">
                     <span className="bar"></span>The Brief
                   </div>
                 )}
@@ -40,7 +40,7 @@ const HomeArticles = async () => {
                     alt={a.title}
                   />
                 )}
-                <h2 className="hl" style={{ fontSize: i === 0 ? 24 : 19 }}>
+                <h2 className={`hl ${i === 0 ? "hl-xl" : "hl-sm"}`}>
                   {a.title}
                 </h2>
                 <div className="sub">{cleanSummary(a.summary)}</div>

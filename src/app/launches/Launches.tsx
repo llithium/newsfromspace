@@ -3,6 +3,7 @@ import { LaunchLibraryAPI, pageLimit } from "src/lib/variables";
 import PageButtons from "src/components/ui/PageButtons";
 import { loadData } from "@/lib/loadData";
 import LaunchRows from "./LaunchRows";
+import EmptyState from "@/components/ui/EmptyState";
 
 export default async function Launches({ page }: { page: number }) {
   const { data, error } = await loadData(() =>
@@ -15,7 +16,17 @@ export default async function Launches({ page }: { page: number }) {
   return (
     <>
       {error && <div className="dek">{error}</div>}
-      {data && <LaunchRows results={data.results} mode="upcoming" />}
+      {data?.results.length === 0 ? (
+        <EmptyState
+          title="No launches are on the manifest"
+          description="There are no upcoming windows in this feed. Review completed missions in the archive."
+          href="/launches/past"
+          action="Open the launch archive"
+        />
+      ) : null}
+      {data && data.results.length > 0 ? (
+        <LaunchRows results={data.results} mode="upcoming" />
+      ) : null}
       {data?.count ? (
         <div className="loadmore">
           <PageButtons count={data.count} page={page} />

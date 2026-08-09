@@ -19,6 +19,12 @@ test("cleanSummary removes syndicated WordPress boilerplate", () => {
     ),
     "A concise report.",
   );
+  assert.equal(
+    cleanSummary(
+      "A concise report… The post A concise report appeared first on NASASpaceFlight.com.",
+    ),
+    "A concise report…",
+  );
 });
 
 test("normalizePage accepts only positive page numbers", () => {

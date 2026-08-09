@@ -8,13 +8,6 @@ import { statusPill } from "@/lib/status";
 import { isUpcomingLaunch, selectNextLaunch } from "@/lib/utils";
 import { loadData } from "@/lib/loadData";
 
-const metaColor = (cls: string) =>
-  cls === "go" || cls === "success"
-    ? "var(--go)"
-    : cls === "fail"
-      ? "#d24b4b"
-      : "var(--warn)";
-
 // Renders the right "rail" cell: live countdown card, upcoming list, secondary.
 const HomeLaunches = async () => {
   const { data, error } = await loadData<LaunchesData>(
@@ -54,7 +47,7 @@ const HomeLaunches = async () => {
               <LocalTime value={next.window_start} />
             </span>
             {pill && (
-              <span style={{ color: metaColor(pill.cls), fontWeight: 600 }}>
+              <span className={`launch-status ${pill.cls}`}>
                 ● {pill.label}
               </span>
             )}
@@ -109,9 +102,7 @@ const HomeLaunches = async () => {
                 className="alt"
                 decorative
               />
-              <h2 className="hl" style={{ fontSize: 19, marginTop: 12 }}>
-                {secondary.name}
-              </h2>
+              <h2 className="hl hl-sm space-top-sm">{secondary.name}</h2>
               <div className="byline">
                 <span className="src">
                   {secondary.launch_service_provider?.name}

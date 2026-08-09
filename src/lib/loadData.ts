@@ -10,9 +10,10 @@ export async function loadData<T>(
   try {
     return { data: await fetcher(), error: null };
   } catch (error) {
+    console.error(error);
     return {
       data: null,
-      error: error instanceof Error ? error.message : "Request failed",
+      error: "The data feed did not respond. Try again shortly.",
     };
   }
 }

@@ -3,6 +3,7 @@ import { fetchArticlesAndBlogs } from "@/lib/fetchArticlesAndBlogs";
 import { loadData } from "@/lib/loadData";
 import BlogTimeline from "./BlogTimeline";
 import { withSearchParam } from "@/lib/utils";
+import EmptyState from "@/components/ui/EmptyState";
 
 export default async function BlogsSearchResults({
   page,
@@ -31,16 +32,14 @@ export default async function BlogsSearchResults({
           page={page}
           search={search || ""}
         />
-      ) : (
-        search && (
-          <div className="page-intro" style={{ borderBottom: "none" }}>
-            <h2 className="hl" style={{ fontSize: 28 }}>
-              No results found for:{" "}
-              <span style={{ color: "var(--accent-ink)" }}>{search}</span>
-            </h2>
-          </div>
-        )
-      )}
+      ) : search ? (
+        <EmptyState
+          title={`No logbook entries match “${search}”`}
+          description="Try another term or return to every field note in the logbook."
+          href="/blogs"
+          action="Clear the search"
+        />
+      ) : null}
     </>
   );
 }

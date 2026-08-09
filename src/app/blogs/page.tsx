@@ -43,19 +43,13 @@ export default async function Page(props: {
 
 function LogbookIntro() {
   return (
-    <div
-      className="page-intro"
-      style={{ textAlign: "center", borderBottom: "none", paddingBottom: 6 }}
-    >
-      <div className="kicker" style={{ justifyContent: "center" }}>
-        <span className="bar" style={{ maxWidth: 40 }}></span>Field Notes From
-        Orbit<span className="bar" style={{ maxWidth: 40 }}></span>
+    <div className="page-intro page-intro-centered page-intro-borderless">
+      <div className="kicker content-centered">
+        <span className="bar bar-short"></span>Field Notes From Orbit
+        <span className="bar bar-short"></span>
       </div>
-      <h1 style={{ fontStyle: "italic" }}>The Logbook</h1>
-      <p
-        className="sub"
-        style={{ marginLeft: "auto", marginRight: "auto", textAlign: "center" }}
-      >
+      <h1 className="logbook-title">The Logbook</h1>
+      <p className="sub intro-copy-centered">
         The daily diary of life aboard the station and the people working it —
         kept day by day, newest entry on top.
       </p>

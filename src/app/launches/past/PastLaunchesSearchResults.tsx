@@ -4,6 +4,7 @@ import PageButtons from "src/components/ui/PageButtons";
 import { loadData } from "@/lib/loadData";
 import LaunchRows from "../LaunchRows";
 import { withSearchParam } from "@/lib/utils";
+import EmptyState from "@/components/ui/EmptyState";
 
 export default async function PastLaunchesSearchResults({
   page,
@@ -27,16 +28,14 @@ export default async function PastLaunchesSearchResults({
       {error && <div className="dek">{error}</div>}
       {data && data.count !== 0 ? (
         <LaunchRows results={data.results} mode="past" />
-      ) : (
-        search && (
-          <div className="page-intro" style={{ borderBottom: "none" }}>
-            <h2 className="hl" style={{ fontSize: 28 }}>
-              No results found for:{" "}
-              <span style={{ color: "var(--accent-ink)" }}>{search}</span>
-            </h2>
-          </div>
-        )
-      )}
+      ) : search ? (
+        <EmptyState
+          title={`No archived launches match “${search}”`}
+          description="Try another provider or return to the complete launch archive."
+          href="/launches/past"
+          action="Clear the search"
+        />
+      ) : null}
       {data?.count ? (
         <div className="loadmore">
           <PageButtons count={data.count} search={search || ""} page={page} />

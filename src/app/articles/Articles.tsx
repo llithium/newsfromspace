@@ -6,6 +6,7 @@ import { loadData } from "@/lib/loadData";
 import { cleanSummary } from "@/lib/utils";
 import { spaceFlightNewsAPI, pageLimit } from "src/lib/variables";
 import PageButtons from "src/components/ui/PageButtons";
+import EmptyState from "@/components/ui/EmptyState";
 
 export default async function Articles({ page }: { page: number }) {
   const { data, error } = await loadData(() =>
@@ -23,6 +24,15 @@ export default async function Articles({ page }: { page: number }) {
     <>
       {error && <div className="dek">{error}</div>}
 
+      {!error && results.length === 0 ? (
+        <EmptyState
+          title="No dispatches are available"
+          description="The article feed is quiet right now. Check again soon or open the launch manifest."
+          href="/launches"
+          action="Open the launch manifest"
+        />
+      ) : null}
+
       {featured && (
         <Link className="block-link" href={`/articles/${featured.id}`}>
           <div className="feat">
@@ -34,15 +44,10 @@ export default async function Articles({ page }: { page: number }) {
             />
             <div className="lead-meta">
               <div className="kicker">Featured · Latest</div>
-              <h2
-                className="hl"
-                style={{ fontSize: "clamp(30px,3vw,44px)", marginTop: 12 }}
-              >
+              <h2 className="hl feature-headline space-top-sm">
                 {featured.title}
               </h2>
-              <p className="dek" style={{ fontSize: 18 }}>
-                {cleanSummary(featured.summary)}
-              </p>
+              <p className="dek dek-lg">{cleanSummary(featured.summary)}</p>
               <div className="byline">
                 <span className="src">{featured.news_site}</span>
                 <span>
@@ -70,10 +75,8 @@ export default async function Articles({ page }: { page: number }) {
                 decorative
               />
               <div className="body">
-                <h2 className="hl" style={{ fontSize: 21 }}>
-                  {article.title}
-                </h2>
-                <div className="sub" style={{ fontSize: 15 }}>
+                <h2 className="hl hl-md">{article.title}</h2>
+                <div className="sub sub-sm">
                   {cleanSummary(article.summary)}
                 </div>
                 <div className="byline">

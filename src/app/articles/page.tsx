@@ -33,8 +33,7 @@ function ArticlesIntro({ q }: { q?: string }) {
     <>
       <div className="page-intro">
         <div className="kicker">
-          <span className="bar" style={{ maxWidth: 40 }}></span>The Dispatch
-          Desk
+          <span className="bar bar-short"></span>The Dispatch Desk
         </div>
         <h1>Articles</h1>
         <p className="sub">

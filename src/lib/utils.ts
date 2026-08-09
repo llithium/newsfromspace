@@ -42,7 +42,7 @@ export function dayKey(
 
 export function cleanSummary(summary: string): string {
   return summary
-    .replace(/\s*The post .+? appeared first on [^.]+\.?\s*$/i, "")
+    .replace(/\s*The post[\s\S]*?appeared first on[\s\S]*$/i, "")
     .trim();
 }
 

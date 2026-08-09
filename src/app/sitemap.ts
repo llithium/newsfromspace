@@ -9,11 +9,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/launches",
     "/launches/past",
     "/mission-control",
+    "/privacy",
+    "/terms",
   ];
+  const legalRoutes = new Set(["/privacy", "/terms"]);
 
   return routes.map((route) => ({
     url: `${siteURL}${route}`,
-    changeFrequency: route === "" ? "hourly" : "daily",
-    priority: route === "" ? 1 : 0.8,
+    changeFrequency:
+      route === "" ? "hourly" : legalRoutes.has(route) ? "yearly" : "daily",
+    priority: route === "" ? 1 : legalRoutes.has(route) ? 0.3 : 0.8,
   }));
 }

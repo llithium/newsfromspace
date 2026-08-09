@@ -73,10 +73,7 @@ export default function LaunchInformationPage({
             {config?.name ? ` · ${config.name}` : ""}
           </div>
           <h1>{mission?.name || data.name}</h1>
-          <span
-            className={`pill ${pill.cls}`}
-            style={{ alignSelf: "flex-start", marginTop: 16 }}
-          >
+          <span className={`pill pill-launch-hero ${pill.cls}`}>
             <span className="dot"></span>
             {pill.label}
           </span>
@@ -91,7 +88,7 @@ export default function LaunchInformationPage({
             {mission?.type && <span className="tag">{mission.type}</span>}
           </div>
           {watchUrl && (
-            <div style={{ marginTop: 20 }}>
+            <div className="section-actions">
               <a
                 className="btn accent"
                 href={watchUrl}
@@ -135,9 +132,7 @@ export default function LaunchInformationPage({
           </div>
 
           {/* The Mission */}
-          <p className="blocklabel" style={{ marginTop: 22 }}>
-            The Mission
-          </p>
+          <p className="blocklabel blocklabel-spaced">The Mission</p>
           <div className="factcard">
             <Photo
               src={data.mission_patches?.[0]?.image_url}
@@ -156,18 +151,14 @@ export default function LaunchInformationPage({
                   </span>
                 )}
                 {mission?.type && (
-                  <span className="tag" style={{ fontSize: 9.5 }}>
-                    {mission.type}
-                  </span>
+                  <span className="tag tag-compact">{mission.type}</span>
                 )}
               </div>
             </div>
           </div>
 
           {/* The Pad */}
-          <p className="blocklabel" style={{ marginTop: 22 }}>
-            The Pad
-          </p>
+          <p className="blocklabel blocklabel-spaced">The Pad</p>
           <div className="factcard">
             <Photo src={pad?.map_image} className="ph" />
             <div>
@@ -201,7 +192,7 @@ export default function LaunchInformationPage({
               <ProviderMark name={lsp?.name} logo={lsp?.logo_url} />
               <div>
                 <h3>{lsp?.name}</h3>
-                <div className="byline" style={{ marginTop: 2 }}>
+                <div className="byline byline-flush">
                   {lsp?.administrator || lsp?.type}
                 </div>
               </div>
@@ -215,7 +206,7 @@ export default function LaunchInformationPage({
                   href={lsp.info_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ color: "var(--accent-ink)" }}
+                  className="accent-link"
                 >
                   Site ↗
                 </a>

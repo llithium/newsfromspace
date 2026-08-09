@@ -45,6 +45,8 @@ export default function Footer() {
             </Link>
             <Link href="/blogs">The Logbook</Link>
             <Link href="/rss.xml">RSS</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
           </div>
         </div>
       </div>

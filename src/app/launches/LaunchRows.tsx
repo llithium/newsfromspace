@@ -98,12 +98,7 @@ export default function LaunchRows({
                         T- <CountdownTimer date={l.window_start} />
                       </div>
                     ) : (
-                      <div
-                        className="cd"
-                        style={{
-                          color: pill.cls === "fail" ? "#d24b4b" : "var(--go)",
-                        }}
-                      >
+                      <div className={`cd launch-result ${pill.cls}`}>
                         {pill.label}
                       </div>
                     )}

@@ -81,7 +81,7 @@ export default async function ArticlePage(props: {
 
       <article className="article">
         <div className="head">
-          <div className="kicker" style={{ justifyContent: "center" }}>
+          <div className="kicker content-centered">
             {article.news_site} · Dispatch
           </div>
           <h1>{article.title}</h1>

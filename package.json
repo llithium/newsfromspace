@@ -11,7 +11,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "node --test --experimental-strip-types src/lib/utils.test.ts",
     "typecheck": "tsc --noEmit"
   },

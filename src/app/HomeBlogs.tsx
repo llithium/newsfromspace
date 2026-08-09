@@ -26,9 +26,7 @@ const HomeBlogs = async () => {
             className={i % 2 ? "alt" : undefined}
             decorative
           />
-          <h2 className="hl" style={{ fontSize: 19 }}>
-            {b.title}
-          </h2>
+          <h2 className="hl hl-sm">{b.title}</h2>
           <div className="byline">
             <span className="src">{b.news_site}</span>
             <span>

@@ -67,8 +67,7 @@ export default async function MissionControlPage() {
       <div className="ops-intro">
         <div>
           <div className="kicker">
-            <span className="bar" style={{ maxWidth: 40 }}></span>Live
-            Operations
+            <span className="bar bar-short"></span>Live Operations
           </div>
           <h1>Mission Control</h1>
           {loadError && <p className="dek">{loadError}</p>}
@@ -107,38 +106,31 @@ export default async function MissionControlPage() {
             </div>
           </div>
           <div className="b-mid">
-            <div className="lab" style={{ justifyContent: "center" }}>
-              T-minus
-            </div>
+            <div className="lab content-centered">T-minus</div>
             <CountdownTimer date={next.window_start} variant="bay" />
-            <div className="sub" style={{ textAlign: "center" }}>
+            <div className="sub text-centered">
               <LocalTime value={next.window_start} />
             </div>
           </div>
           <div className="b-right">
             {nextPill && (
-              <span
-                className={`pill ${nextPill.cls}`}
-                style={{ alignSelf: "flex-start", fontSize: 11 }}
-              >
+              <span className={`pill pill-start ${nextPill.cls}`}>
                 <span className="dot"></span>
                 {nextPill.label}
               </span>
             )}
             {next.vidURLs?.[0]?.url && (
               <a
-                className="watch"
+                className="watch watch-flush"
                 href={next.vidURLs[0].url}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ marginTop: 0 }}
               >
                 ▶ Watch Live
               </a>
             )}
             <Link
-              className="btn ghost"
-              style={{ width: "100%", justifyContent: "center" }}
+              className="btn ghost full-width-action"
               href={`/launches/${next.id}`}
             >
               Mission dossier →
@@ -169,10 +161,7 @@ export default async function MissionControlPage() {
                       {m.pad?.location?.name ? ` · ${m.pad.location.name}` : ""}
                     </div>
                   </div>
-                  <span
-                    className={`pill ${pill.cls}`}
-                    style={{ fontSize: 9.5, padding: "2px 8px" }}
-                  >
+                  <span className={`pill pill-compact ${pill.cls}`}>
                     <span className="dot"></span>
                     {pill.label}
                   </span>
@@ -183,7 +172,7 @@ export default async function MissionControlPage() {
               </Link>
             );
           })}
-          <div style={{ marginTop: 18 }}>
+          <div className="section-actions">
             <Link className="btn ghost" href="/launches">
               Full manifest →
             </Link>
@@ -201,7 +190,7 @@ export default async function MissionControlPage() {
                 <div>
                   <h3>{d.title}</h3>
                   <p>{cleanSummary(d.summary)}</p>
-                  <div className="byline" style={{ marginTop: 7 }}>
+                  <div className="byline byline-tight">
                     <span className="src">{d.news_site}</span>
                     <span>
                       <LocalTime value={d.published_at} />
@@ -211,7 +200,7 @@ export default async function MissionControlPage() {
               </div>
             </Link>
           ))}
-          <div style={{ marginTop: 18 }}>
+          <div className="section-actions">
             <Link className="btn ghost" href="/articles">
               All dispatches →
             </Link>
